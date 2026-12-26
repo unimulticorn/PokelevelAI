@@ -29,6 +29,19 @@ public class Test {
   h[5]=true;assert t.decide(h,true,true,2,false)==5;
   h[5]=false;assert t.decide(h,false,false,0,false)==Trip.FAIL;
   assert Match.precise(a,b);b[0]=0;assert !Match.precise(a,b);
-  System.out.println("23 checks passed");
+  assert Guard.allowed(true,true,false,"eu.pokemmo.client");
+  assert !Guard.allowed(false,true,false,Guard.GAME);
+  assert !Guard.allowed(true,false,false,Guard.GAME);
+  assert !Guard.allowed(true,true,true,Guard.GAME);
+  assert !Guard.allowed(true,true,false,null);
+  assert !Guard.allowed(true,true,false,"eu.pokemmo.client.other");
+  assert !Guard.allowed(true,true,false,"other.pokemmo");
+  assert Guard.validTouch(0,0,80,2400,1080);
+  assert !Guard.validTouch(-1,0,80,2400,1080);
+  assert !Guard.validTouch(0,1080,80,2400,1080);
+  assert !Guard.validTouch(2400,0,80,2400,1080);
+  assert !Guard.validTouch(0,0,5001,2400,1080);
+  assert !Guard.validTouch(0,0,0,2400,1080);
+  System.out.println("36 checks passed");
  }
 }

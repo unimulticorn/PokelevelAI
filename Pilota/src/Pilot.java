@@ -8,7 +8,7 @@ import android.os.*;
 import android.content.*;
 import android.util.Base64;
 import android.hardware.HardwareBuffer;
-import java.util.Arrays;
+import android.app.KeyguardManager;
 
 public class Pilot extends AccessibilityService {
  final String[] names={"Sinistra","Destra","Lotta","Mossa","Continua","Arresto","PS vuoti","PP zero","Indietro","Fuga"};
@@ -21,13 +21,20 @@ public class Pilot extends AccessibilityService {
  boolean running,observe,right;
  Trip trip; long progress;
  boolean game(){
+  if(!Guard.consent || !getSystemService(PowerManager.class).isInteractive()
+     || getSystemService(KeyguardManager.class).isKeyguardLocked())return false;
   AccessibilityNodeInfo n=getRootInActiveWindow();
   if(n==null)return false;
-  boolean ok=p.getString("pkg","eu.pokemmo.client").equals(String.valueOf(n.getPackageName()));
+  boolean ok=Guard.allowed(Guard.consent,getSystemService(PowerManager.class).isInteractive(),getSystemService(KeyguardManager.class).isKeyguardLocked(),n.getPackageName());
   n.recycle();return ok;
  }
  public void onServiceConnected(){
   wm=getSystemService(WindowManager.class);p=getSharedPreferences("pilot",0);
+  // Never reuse a route calibrated for another package.
+  if(!Guard.GAME.equals(p.getString("pkg",Guard.GAME)))p.edit().clear().apply();
+  else if(p.contains("pkg"))p.edit().remove("pkg").apply();
+  h.removeCallbacksAndMessages(null);
+  clear();
   h.post(new Runnable(){public void run(){
    if(game()){if(panel==null&&!running) idle("PL");}
    else if(panel!=null||running) clear();
@@ -36,6 +43,9 @@ public class Pilot extends AccessibilityService {
  }
  public void onAccessibilityEvent(AccessibilityEvent e){}
  public void onInterrupt(){clear();}
+ public void onConfigurationChanged(android.content.res.Configuration config){
+  super.onConfigurationChanged(config);clear();
+ }
  public void onDestroy(){h.removeCallbacksAndMessages(null);clear();super.onDestroy();}
  void clear(){epoch++;running=false;if(panel!=null){wm.removeViewImmediate(panel);panel=null;}}
  Button button(String s,Runnable r){
@@ -61,10 +71,10 @@ public class Pilot extends AccessibilityService {
    }
   }
   LinearLayout row=new LinearLayout(this);col.addView(row);
-  row.addView(button("Osserva",()->start(true)));row.addView(button("Avvia",()->start(false)));
+  row.addView(button("Osserva",()->start(true)));row.addView(button("Avvia",this::confirmStart));
   row.addView(button("Chiudi",()->idle("PL")));
   routeMenu(col);col.addView(button("Azzera tutto",()->{
-   SharedPreferences.Editor ed=p.edit();ed.clear().putString("pkg",p.getString("pkg","eu.pokemmo.client")).apply();menu();
+   SharedPreferences.Editor ed=p.edit();ed.clear().apply();menu();
   }));
   ScrollView sv=new ScrollView(this);sv.addView(col);show(sv,false);
  }
@@ -75,7 +85,7 @@ public class Pilot extends AccessibilityService {
   f.setOnTouchListener((v,e)->{
    if(e.getAction()==MotionEvent.ACTION_UP){
     int x=(int)e.getRawX(), y=(int)e.getRawY();
-    show(button("Registro…",()->idle("PL")),false);
+    show(button("Acquisizione schermo…",()->idle("PL")),false);
     int id=epoch;
     h.postDelayed(()->{if(epoch==id)capture(i,x,y);},650);
    }return true;
@@ -84,11 +94,12 @@ public class Pilot extends AccessibilityService {
  void capture(int slot,int x,int y){
   if(!game()){clear();return;}
   int id=epoch;
-  takeScreenshot(Display.DEFAULT_DISPLAY,getMainExecutor(),new TakeScreenshotCallback(){
+  try {takeScreenshot(Display.DEFAULT_DISPLAY,getMainExecutor(),new TakeScreenshotCallback(){
    public void onFailure(int err){if(epoch==id)idle("Errore schermo "+err);}
    public void onSuccess(ScreenshotResult s){
     try(HardwareBuffer buf=s.getHardwareBuffer()){
-     if(epoch!=id||!game())return;
+     if(epoch!=id)return;
+     if(!game()){clear();return;}
      Bitmap hw=Bitmap.wrapHardwareBuffer(buf,s.getColorSpace());
      if(hw==null){idle("Schermo non disponibile");return;}
      Bitmap b=hw.copy(Bitmap.Config.ARGB_8888,false);hw.recycle();
@@ -104,7 +115,7 @@ public class Pilot extends AccessibilityService {
      }finally{b.recycle();}
     }catch(RuntimeException ex){if(epoch==id)idle("Acquisizione fallita");}
    }
-  });
+  });}catch(RuntimeException failure){clear();}
  }
  boolean same(Bitmap b){
   return !p.contains("w")
@@ -118,10 +129,19 @@ public class Pilot extends AccessibilityService {
    a[n++]=(byte)Color.red(c);a[n++]=(byte)Color.green(c);a[n++]=(byte)Color.blue(c);
   }return a;
  }
+ void confirmStart(){
+  clear();
+  if(!game())return;
+  LinearLayout ask=new LinearLayout(this);ask.setOrientation(1);
+  ask.addView(button("Confermo · cattura e tocchi automatici",()->start(false)));
+  ask.addView(button("Annulla",()->idle("PL")));
+  show(ask,false);
+ }
  void start(boolean dry){
+  if(!game()){clear();return;}
   for(int i=0;i<4;i++)if(!p.contains("s"+i)){idle("Manca "+names[i]);return;}
   clear();running=true;observe=dry;miss=reps=0;last=-1;right=false;trip=new Trip();progress=SystemClock.elapsedRealtime();
-  badge=button("STOP",()->idle("PL"));badge.setBackgroundColor(0xff9f3243);show(badge,false);next(750);
+  badge=button(dry?"TEST · cattura":"STOP · cattura",()->idle("PL"));badge.setBackgroundColor(0xff9f3243);show(badge,false);next(750);
  }
  void next(int delay){int id=epoch;h.postDelayed(()->{if(epoch==id&&running)capture(-1,0,0);},delay);}
  int count(){return p.getInt("count",0);}
@@ -142,14 +162,27 @@ public class Pilot extends AccessibilityService {
   }));
  }
  boolean send(int x,int y,int ms){
-  if(!game())return false;
+  if(!game() || (running && observe))return false;
+  Display display=getSystemService(android.hardware.display.DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY);
+  if(display==null)return false;
+  Point bounds=new Point();
+  display.getRealSize(bounds);
+  if(bounds.x!=p.getInt("w",-1)||bounds.y!=p.getInt("h",-1)
+     ||!Guard.validTouch(x,y,ms,bounds.x,bounds.y))return false;
   Path path=new Path();path.moveTo(x,y);
   GestureDescription g=new GestureDescription.Builder().addStroke(new GestureDescription.StrokeDescription(path,0,ms)).build();
-  return dispatchGesture(g,null,null);
+  int token=epoch;
+  try {
+   return dispatchGesture(g,new GestureResultCallback(){
+    public void onCancelled(GestureDescription ignored){
+     if(epoch==token)idle("Gesto annullato");
+    }
+   },h);
+  }catch(RuntimeException failure){return false;}
  }
  void recordAction(int slot){
   FrameLayout f=new FrameLayout(this);
-  f.addView(button("Tieni premuto il comando · qui per annullare",()->idle("PL")),new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL));
+  f.addView(button("Al rilascio eseguo il gesto · qui per annullare",()->idle("PL")),new FrameLayout.LayoutParams(-2,-2,Gravity.TOP|Gravity.CENTER_HORIZONTAL));
   f.setOnTouchListener((v,e)->{
    if(e.getAction()==MotionEvent.ACTION_UP){
     int x=(int)e.getRawX(),y=(int)e.getRawY();

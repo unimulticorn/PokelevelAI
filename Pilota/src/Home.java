@@ -16,21 +16,27 @@ public class Home extends Activity {
   ScrollView scroll=new ScrollView(this);
   box=new LinearLayout(this);box.setOrientation(1);box.setPadding(54,115,54,130);
   scroll.setBackgroundColor(0xff101928);scroll.addView(box);setContentView(scroll);
-  label("POKÉLEVEL    /    ANDROID    0.2.1",14,0xff69e5ce);
+  label("POKÉLEVEL    /    ANDROID    0.2.2",14,0xff69e5ce);
   label("Pilota",36,Color.WHITE);
   label("PokeMMO vieta i comandi automatici. Rischi il ban permanente anche durante una prova con tocchi attivi.",17,0xffffbf87);
-  label("Il servizio di accessibilità può leggere finestre, acquisire lo schermo e inviare gesti. Pilota controlla il pacchetto attivo e salva solo piccoli campioni visivi sul telefono. Nessuna connessione di rete.",16,0xffcfdaea);
-  label("01    Attiva Pilota in Accessibilità e apri il gioco. Tocca PL per configurare i comandi.",17,Color.WHITE);
-  label("02    Registra i due tasti direzionali della croce sullo schermo, poi Lotta e una mossa. Gioca manualmente tra le registrazioni.",17,Color.WHITE);
-  label("03    Per le cure registra PS vuoti, PP zero, Indietro, Fuga e il tragitto completo. Prova con Osserva. Avvia invia tocchi senza limite di tempo. Tocca il pulsante in alto per fermarti.",17,Color.WHITE);
+
+  label("Accesso limitato a PokeMMO",20,Color.WHITE);
+  label(Guard.GAME,14,0xff69e5ce);
+  label("Dopo il consenso, Pilota controlla il nome del pacchetto in primo piano. Durante la calibrazione, le prove e il gioco automatico acquisisce lo schermo intero, incluse eventuali notifiche visibili. Conserva sul telefono piccoli campioni di colore, coordinate e durate. Nessun accesso a Internet.",16,0xffcfdaea);
+  label("Osserva analizza senza toccare. Avvia esegue gesti automatici fino allo stop. Registrare un passo esegue subito quel gesto. Tocca STOP per interrompere il ciclo. Un gesto già inviato può terminare.",16,0xffcfdaea);
+  CheckBox consent=new CheckBox(this);
+  consent.setText("Autorizzo i controlli, le acquisizioni e i gesti descritti per questa sessione.");
+  consent.setTextSize(16);consent.setChecked(Guard.consent);consent.setFilterTouchesWhenObscured(true);
+  consent.setOnCheckedChangeListener((v,checked)->Guard.consent=checked);
+  box.addView(consent);
   Button a=new Button(this);a.setText("Apri Accessibilità");a.setBackgroundColor(0xff69e5ce);a.setTextColor(0xff101928);
   a.setOnClickListener(v->startActivity(new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)));box.addView(a);
-  label("Pacchetto del gioco",15,0xff69e5ce);
-  SharedPreferences p=getSharedPreferences("pilot",0);
-  EditText e=new EditText(this);e.setSingleLine();e.setText(p.getString("pkg","eu.pokemmo.client"));box.addView(e);
-  Button save=new Button(this);save.setText("Salva pacchetto e azzera campioni");box.addView(save);
-  save.setOnClickListener(v->{String s=e.getText().toString().trim();if(s.matches("[a-zA-Z0-9_.]*pokemmo[a-zA-Z0-9_.]*")){
-   p.edit().clear().putString("pkg",s).apply();Toast.makeText(this,"Salvato",0).show();
-  }else e.setError("Controlla il pacchetto PokeMMO");});
+  label("Abilita Pilota in Accessibilità. Apri PokeMMO e tocca PL. Se il processo riparte, rinnova il consenso qui. Per revocarlo togli la spunta. Per revocare i permessi disattiva il servizio Android.",16,Color.WHITE);
+  Button wipe=new Button(this);wipe.setText("Cancella campioni e percorso");box.addView(wipe);
+  wipe.setOnClickListener(v->new AlertDialog.Builder(this).setMessage("Eliminare i campioni e tutti i passi salvati?")
+    .setNegativeButton("Annulla",null).setPositiveButton("Elimina",(d,w)->{
+     consent.setChecked(false);getSharedPreferences("pilot",0).edit().clear().apply();
+     Toast.makeText(this,"Dati eliminati",Toast.LENGTH_SHORT).show();
+    }).show());
  }
 }
