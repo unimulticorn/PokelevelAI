@@ -1,15 +1,19 @@
-# PokéLevel AI — Android prototype 0.1
+# PokéLevel AI — Android prototype 0.2
 
-Starter project for a native Android app built with Kotlin and Jetpack Compose.
+Native Android app built with Kotlin and Jetpack Compose.
+
+## Included in v0.2
+- Unlimited local Pokémon storage (SharedPreferences JSON).
+- Team view limited to six Pokémon, plus an unlimited PC/deposit view.
+- Six standard experience growth curves (Erratic, Fast, Medium Fast, Medium Slow, Slow, Fluctuating).
+- Battle XP estimator using opponent base EXP, opponent level, defeated count, participants and selectable modifiers.
+- XP application updates the Pokémon's total EXP and calculates the resulting level.
+- GitHub Actions workflow builds a debug APK.
+
+## Important accuracy note
+The battle estimator is an approximation, not a verified exact implementation of every current PokeMMO modifier or rounding rule. It uses a base-yield × defeated-level ÷ 7 estimate and optional multipliers. Compare its results with in-game EXP and correct the recorded EXP when needed. The base EXP yield of the defeated species must currently be entered by the user.
+
+The app does not read the PokeMMO screen, automate input, or control the game. It is a standalone companion and tracker.
 
 ## Build
-
-The GitHub Actions workflow in `.github/workflows/android.yml` builds a debug APK when you push to `main`, or when you manually run the workflow from the Actions tab.
-
-The first prototype is only a basic Pokémon/level registration screen. It does not yet connect to Qwen, AnythingLLM, PokeMMO, or a complete Pokémon database.
-
-## Project structure
-
-- `app/` — Android application source
-- `.github/workflows/android.yml` — automatic APK build
-- `settings.gradle.kts`, `build.gradle.kts`, `gradle.properties` — Gradle project configuration
+GitHub Actions → Build Android APK → Run workflow. Download the `PokeLevelAI-v0.2-debug-apk` artifact and extract `app-debug.apk`.
