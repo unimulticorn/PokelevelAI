@@ -16,7 +16,7 @@ public class Home extends Activity {
   ScrollView scroll=new ScrollView(this);
   box=new LinearLayout(this);box.setOrientation(1);box.setPadding(54,115,54,130);
   scroll.setBackgroundColor(0xff101928);scroll.addView(box);setContentView(scroll);
-  label("POKÉLEVEL    /    ANDROID    0.2",14,0xff69e5ce);
+  label("POKÉLEVEL    /    ANDROID    0.2.1",14,0xff69e5ce);
   label("Pilota",36,Color.WHITE);
   label("PokeMMO vieta i comandi automatici. Rischi il ban permanente anche durante una prova con tocchi attivi.",17,0xffffbf87);
   label("Il servizio di accessibilità può leggere finestre, acquisire lo schermo e inviare gesti. Pilota controlla il pacchetto attivo e salva solo piccoli campioni visivi sul telefono. Nessuna connessione di rete.",16,0xffcfdaea);

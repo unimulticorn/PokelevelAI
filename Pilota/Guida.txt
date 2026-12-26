@@ -1,4 +1,4 @@
-PokéLevel Pilota 0.2 | Android 11 o successivo
+PokéLevel Pilota 0.2.1 | Android 11 o successivo
 
 PokeMMO vieta gli input automatici. Rischi il ban permanente.
 https://support.pokemmo.com/knowledgebase/article/macroing-faq
@@ -6,7 +6,7 @@ Il supporto segnala che anche un servizio di automazione in background può inte
 https://support.pokemmo.com/knowledgebase/article/tampering-ban
 
 Configurazione sul telefono
-1. Installa Pilota.apk come aggiornamento di Pilota 0.1 o come app separata da PokéLevel AI. Non occorre disinstallare PokéLevel AI.
+1. Installa Pilota.apk come aggiornamento di Pilota 0.1 o 0.2 o come app separata da PokéLevel AI. Non occorre disinstallare PokéLevel AI.
 2. Leggi le autorizzazioni nell'app. Il servizio Accessibilità ha privilegi estesi, inclusi acquisizione schermo e invio di gesti. Pilota non ha il permesso Internet. Disattiva il servizio quando hai finito.
 3. Se decidi di procedere, attiva Pilota in Accessibilità. Apri PokeMMO. Il pulsante PL appare in alto nel gioco. Se manca, controlla il servizio e il nome del pacchetto nelle informazioni dell'app del gioco. Il valore previsto è eu.pokemmo.client.
 4. Usa una croce direzionale fissa con sinistra e destra azionabili tenendo premuto, in una zona di erba libera da ostacoli. Il joystick che richiede trascinamento non è supportato.
