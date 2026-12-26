@@ -1,0 +1,36 @@
+PokéLevel Pilota 0.2 | Android 11 o successivo
+
+PokeMMO vieta gli input automatici. Rischi il ban permanente.
+https://support.pokemmo.com/knowledgebase/article/macroing-faq
+Il supporto segnala che anche un servizio di automazione in background può interferire col gioco.
+https://support.pokemmo.com/knowledgebase/article/tampering-ban
+
+Configurazione sul telefono
+1. Installa Pilota.apk come aggiornamento di Pilota 0.1 o come app separata da PokéLevel AI. Non occorre disinstallare PokéLevel AI.
+2. Leggi le autorizzazioni nell'app. Il servizio Accessibilità ha privilegi estesi, inclusi acquisizione schermo e invio di gesti. Pilota non ha il permesso Internet. Disattiva il servizio quando hai finito.
+3. Se decidi di procedere, attiva Pilota in Accessibilità. Apri PokeMMO. Il pulsante PL appare in alto nel gioco. Se manca, controlla il servizio e il nome del pacchetto nelle informazioni dell'app del gioco. Il valore previsto è eu.pokemmo.client.
+4. Usa una croce direzionale fissa con sinistra e destra azionabili tenendo premuto, in una zona di erba libera da ostacoli. Il joystick che richiede trascinamento non è supportato.
+5. Tocca PL, poi Sinistra, poi il centro della freccia sinistra. Il tocco di calibrazione viene intercettato. Tieni ferma la schermata per un secondo. Riapri il menu dal pulsante in alto. Ripeti per Destra.
+6. Inizia una battaglia manualmente. Registra Lotta toccando il testo del pulsante. Poi apri davvero Lotta e registra Mossa sul nome di un attacco che non richiede selezione del bersaglio. Evita sfondi uniformi e parti animate. I campioni restano sul telefono.
+7. Facoltativamente registra Continua su un pulsante di conferma specifico oppure Arresto su un dettaglio che vuoi faccia fermare il ciclo. Evita comandi generici, acquisti o conferme irreversibili.
+8. Con Osserva controlla il nome del comando previsto mentre giochi manualmente. In questa modalità Pilota non invia gesti. Tocca TEST per uscire. Registra di nuovo i comandi riconosciuti male. Se cambi risoluzione o disposizione, azzera i campioni e ripeti.
+9. Avvia invia tocchi e alterna le due direzioni quando entrambe le frecce sono visibili. Tocca STOP per fermare il ciclo. Un gesto già partito può terminare. Il ciclo si interrompe anche dopo 20 rilevamenti consecutivi senza comando, ripetizioni bloccate dello stesso comando o uscita dal gioco.
+
+Cure e ritorno automatico
+Non c’è un limite di durata per il livellamento. STOP resta sempre disponibile. Usa il menu a scorrimento. Completa la configurazione prima di avviare.
+
+1. PS vuoti. In battaglia con poca salute registra un punto nella parte VUOTA della barra del tuo Pokémon, per esempio al 25% della lunghezza partendo da sinistra, a metà altezza. La barra deve essere già sotto tale soglia. Il bot cerca il colore dello sfondo vuoto in quel punto mentre riconosce Lotta o Mossa. Non toccare il bordo. Verifica in Osserva anche con PS pieni.
+2. PP zero. Con la mossa scelta esaurita, tocca il centro dello zero dei PP rimasti, non il totale. Il controllo riguarda quella singola mossa. Il campione Mossa deve includere il nome che resta uguale a zero PP. Se il gioco cambia aspetto al pulsante, il riconoscimento può fallire. Non viene eseguito OCR.
+3. Registra Indietro per uscire dalla selezione della mossa e Fuga sul menu principale della battaglia. I pulsanti devono essere visibili e riconoscibili. La fuga può fallire. In caso di segnali di cura senza percorso pronto il bot si ferma.
+4. Parti da un punto attraversato regolarmente dal movimento sinistra/destra. Usa una zona con un riferimento fisso ben visibile, per esempio lo spigolo di un edificio vicino. Nel menu PL scegli Passo 1, tocca il riferimento, poi quando cambia il messaggio tieni premuta la direzione o il tasto desiderato. Al rilascio l’app esegue davvero il comando con quella durata (massimo 5 secondi). Attendi la fine del movimento.
+5. Aggiungi un passo per ogni movimento e interazione fino al Centro, al banco, nei dialoghi di cura e lungo il ritorno. Scegli per ogni passo un dettaglio distintivo visibile PRIMA del comando, mai il pulsante PL, un personaggio animato o un controllo sempre presente. Includi una conferma visiva della fine della cura come riferimento del passo successivo. Non usare Continua se coincide con i dialoghi del Centro. Se sbagli, elimina l’ultimo passo e rimettiti manualmente nel punto precedente.
+6. Tornato nell’area di allenamento, seleziona Segna arrivo e tocca un dettaglio univoco. La ripresa richiede questo riferimento e le due frecce. Ogni nuovo passo invalida l’arrivo precedente.
+7. Prova percorso senza tocchi parte dalla ricerca del primo riferimento. Ripercorri manualmente il tragitto e controlla i numeri dei passi. Avvia invece parte dal livellamento e attiva il percorso solo quando vede il segnale di cura. Durante il percorso tenta di fuggire dagli incontri imprevisti. Se non aggancia il primo riferimento continua brevemente la ricerca alternando le direzioni. Si ferma dopo 20 letture senza comando o se resta bloccato in ricerca per circa 90 secondi.
+8. Il tragitto è una sequenza di gesti a tempo con controlli visivi. Non calcola una strada da qualsiasi posizione e non verifica i valori numerici dopo la cura. Ostacoli, variazioni di velocità, lag e cambi di interfaccia possono interrompere il percorso o causare errori. Se STOP interviene a metà strada, riporta manualmente il personaggio in zona prima di riavviare.
+
+Limiti
+Il confronto usa piccoli campioni di colore a coordinate fisse. Può sbagliare e premere comandi indesiderati. Non interpreta testi, livello, salute, PP, incontri speciali o richieste di verifica. Non gestisce mosse da imparare o cambi di squadra. Richiede schermo acceso e supervisione. Nessun test eseguito sul dispositivo reale.
+
+Compilazione dai sorgenti su Windows
+Estrai lo ZIP in una cartella. Inserisci nella stessa cartella JDK 17 (cartella jdk-17...), Android Build Tools 35 (android-15) e piattaforma SDK 35 (android-35). Esegui build.ps1 da quella cartella con PowerShell. Lo script crea una chiave locale e pass.txt se assenti. Mantienili privati e fuori da Git. Una firma diversa non aggiorna un APK già installato.
+

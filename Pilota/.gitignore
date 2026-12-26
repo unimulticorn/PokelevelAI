@@ -1,0 +1,10 @@
+pilot.p12
+pass.txt
+classes/
+dex/
+outputs/
+*.apk
+*.jar
+it/
+jdk-*/
+android-*/
